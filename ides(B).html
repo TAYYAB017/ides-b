@@ -1,0 +1,64 @@
+<!DOCTYPE html><meta name=viewport content="width=device-width,initial-scale=1">
+<body style="background:#000;color:#0f0;font-family:monospace;margin:0">
+<div style="background:#222;padding:8px"><b>ides (B)</b> |
+<button onclick="cod.value='';set.value=''">File: New</button>
+<button onclick="file.click()">Open</button>
+<button onclick="saveFile()">Save</button>
+<input type=file id=file style="display:none"></div>
+<div style="padding:10px">
+CERTAIN IMPORTS<br>
+<label><input type=checkbox id=iScreen checked> Screen</label>
+<label><input type=checkbox id=iDrawer checked> Drawer</label>
+<label><input type=checkbox id=iRaw> RawScreen</label>
+<label><input type=checkbox id=iKey checked> Keyboard</label>
+<label><input type=checkbox id=iTouch> Touch</label>
+<label><input type=checkbox id=iTimer checked> Timer</label>
+<label><input type=checkbox id=iPhys> Physics</label>
+<label><input type=checkbox id=iSound> Sound</label>
+<label><input type=checkbox id=iText checked> Text</label>
+<label><input type=checkbox id=iColor checked> Color</label>
+<br><br>SETTINGS<br>
+<textarea id=set style="width:100%;height:40px;background:#111;color:#fff">b=ball</textarea>
+CODE<br>
+<textarea id=cod style="width:100%;height:60px;background:#111;color:#fff">zxqw \ byop
+asdf £ poiu</textarea><br>
+<button id=btn style="background:#0f0;padding:12px 24px;font-weight:bold">RUN</button><br><br>
+<canvas id=scr width=320 height=320 style="background:#111;border:2px solid #0f0;display:none"></canvas>
+<pre id=out style="color:#0ff"></pre></div>
+<script>
+let x=140,y=140,vx=3,vy=0,run=false;
+function saveFile(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["SETTINGS\n"+set.value+"\nCODE\n"+cod.value]));a.download="game.siren";a.click()}
+file.onchange=e=>e.target.files[0].text().then(t=>cod.value=t);
+function beep(){if(!iSound.checked)return;let c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=600;o.start();o.stop(c.currentTime+.1)}
+function draw(){
+ let ctx=scr.getContext("2d");
+ ctx.fillStyle="#111";ctx.fillRect(0,0,320,320);
+ if(!iDrawer.checked){out.textContent="Screen ON but Drawer not imported = blank";return}
+ ctx.fillStyle=iColor.checked?"#f0f":"#fff";
+ if(iRaw.checked)ctx.fillRect(x,y,40,40);
+ else{ctx.beginPath();ctx.arc(x+20,y+20,20,0,7);ctx.fill()}
+ if(iText.checked){ctx.fillStyle="#fff";ctx.fillText(cod.value.split(/\s+/)[0]||"ball",x,y-5)}
+}
+function loop(){
+ if(!run)return;
+ if(iPhys.checked){vy+=.5;y+=vy;if(y>280){y=280;vy*=-.8;beep()}}
+ draw();
+ if(iTimer.checked)requestAnimationFrame(loop);
+}
+btn.onclick=()=>{
+ scr.style.display=iScreen.checked?"block":"none";
+ if(!iScreen.checked){out.textContent="error: Screen not imported, nothing to show";run=false;return}
+ run=true;vy=0;loop();
+ out.textContent="RUNNING. Imports ON: "+["Screen","Drawer","RawScreen","Keyboard","Touch","Timer","Physics","Sound","Text","Color"].filter(n=>document.getElementById("i"+n.slice(0,5))?.checked||document.querySelectorAll("input:checked").length).length+" - try arrows / tap screen";
+};
+document.onkeydown=e=>{
+ if(!iKey.checked||!run)return;
+ if(e.key=="ArrowLeft")x-=15; if(e.key=="ArrowRight")x+=15;
+ if(e.key=="ArrowUp")y-=15; if(e.key=="ArrowDown")y+=15;
+ beep(); if(!iTimer.checked)draw();
+};
+scr.onclick=e=>{
+ if(!iTouch.checked)return;
+ let r=scr.getBoundingClientRect();x=e.clientX-r.left-20;y=e.clientY-r.top-20;beep();draw();
+};
+</script>
