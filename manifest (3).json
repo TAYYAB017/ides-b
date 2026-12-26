@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "tayyab017.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "IDES(Beta)",
+  "start_url": "/",
+  "theme_color": "#ffffff"
+}
